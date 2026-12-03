@@ -30,6 +30,7 @@
   .ok { background:#D9F0D3; color:#22551A; border-radius:12px; padding:10px 12px; margin-bottom:12px; }
   .muted { font-size:13px; opacity:.75; }
   .tag { font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; background:var(--tinta); color:var(--rosa); margin-left:4px; }
+  .tag.alerta { background:#ffd84d; color:var(--tinta); display:inline-block; margin:0 0 4px; }
   .simulado { background:var(--amarelo); color:var(--tinta); border-radius:12px; padding:10px 12px; margin-bottom:12px; font-weight:600; }
 </style>
 </head>
@@ -98,7 +99,7 @@ function desenhar() {
 
   /* palpites pendentes */
   const pend = el('div', { class: 'card' }, el('h2', {}, 'Nomes para aprovar (' + dados.pendentes.length + ')'),
-    el('div', { class: 'muted', style: 'margin-bottom:6px' }, 'Critério: pessoa minimamente conhecida. Nome incluído à mão precisa da data de nascimento.'));
+    el('div', { class: 'muted', style: 'margin-bottom:6px' }, 'Critério: pessoa minimamente conhecida. Nome incluído à mão precisa da data de nascimento; nomes com ⚠️ têm data incompleta no Wikidata e vale conferir.'));
   if (!dados.pendentes.length) pend.append(el('div', { class: 'muted' }, 'Tudo avaliado.'));
   dados.pendentes.forEach(p => {
     const nasc = el('input', { type: 'date', value: p.nascimento || '' });
@@ -106,7 +107,8 @@ function desenhar() {
       el('div', { class: 'info' },
         el('div', { class: 'nome' }, p.nome, p.jaMorto ? el('span', { class: 'tag' }, 'já morreu em ' + dma(p.jaMorto)) : null),
         el('div', { class: 'desc' }, (p.descricao || '') + ' · escalado por ' + p.participante)),
-      p.nascimento ? el('span', { class: 'desc' }, 'nasc. ' + dma(p.nascimento)) : nasc,
+      p.alertaData ? el('div', { class: 'desc' }, el('span', { class: 'tag alerta' }, '⚠️ Wikidata só tem ' + (p.alertaData === 'ano' ? 'o ano' : 'o mês/ano') + ' – confira'), nasc)
+        : p.nascimento ? el('span', { class: 'desc' }, 'nasc. ' + dma(p.nascimento)) : nasc,
       el('button', { class: 'btn', onclick: () => acao('adminAvaliarPalpite', [p.id, true, nasc.value], 'Aprovado.') }, 'Aprovar'),
       el('button', { class: 'btn sec', onclick: () => acao('adminAvaliarPalpite', [p.id, false, ''], 'Reprovado. O participante vai ver o aviso para substituir.') }, 'Reprovar')));
   });
