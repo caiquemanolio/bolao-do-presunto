@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolão do Presunto</title>
+<meta property="og:title" content="Bolão do Presunto 2027">
+<meta property="og:description" content="Todos nós vamos pro saco... o legal é descobrir quando!">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 62'%3E%3Cellipse cx='37' cy='36' rx='24' ry='20' fill='%23E9837A' stroke='%232A1A1A' stroke-width='3'/%3E%3Cellipse cx='37' cy='36' rx='14' ry='11' fill='%23F7C6C2' stroke='%232A1A1A' stroke-width='2'/%3E%3Ccircle cx='37' cy='36' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --rosa:#F7C6C2; --carne:#E9837A; --tinta:#2A1A1A; --vermelho:#B23A33; --amarelo:#FFD166; --papel:#FFF6F4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--rosa); color:var(--tinta); font-family:Inter, system-ui, sans-serif; font-size:15px; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 14px 60px; }
+  .titulo { font-family:'Lilita One', sans-serif; text-align:center; font-size:34px; line-height:.95; margin:4px 0 2px; letter-spacing:.5px; }
+  .titulo span { color:var(--vermelho); }
+  .cabeca { text-align:center; }
+  .titulo-wrap { position:relative; display:inline-block; }
+  .titulo-wrap svg { position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:8px; }
+  nav > :first-child { margin-left:auto; }
+  nav > :last-child { margin-right:auto; }
+  .frase-morte { font-size:16px; font-style:italic; margin:6px 0 4px; }
+  .fat { display:flex; align-items:center; gap:6px; margin-top:6px; font-size:14px; }
+  .card .zoeira { margin-bottom:8px; }
+  .regras p, .regras li { font-size:14px; line-height:1.55; }
+  .regras ul, .regras ol { padding-left:20px; margin:6px 0; }
+  .regras li { margin-bottom:5px; }
+  .regras table { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0; }
+  .regras th, .regras td { border-bottom:1px dashed rgba(42,26,26,.3); padding:6px 4px; text-align:left; }
+  .regras .piada { font-style:italic; opacity:.8; }
+  .sub { text-align:center; font-size:13px; margin-bottom:14px; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; }
+  nav button { flex:0 0 auto; border:2px solid var(--tinta); background:transparent; color:var(--tinta); border-radius:999px; padding:7px 14px; font-family:'Lilita One',sans-serif; font-size:15px; cursor:pointer; }
+  nav button.on { background:var(--tinta); color:var(--rosa); }
+  .card { background:var(--papel); border:2px solid var(--tinta); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .card.escuro { background:var(--tinta); color:var(--rosa); }
+  h2 { font-family:'Lilita One',sans-serif; font-weight:400; font-size:22px; margin:0 0 8px; }
+  .escuro h2 { color:var(--amarelo); }
+  .btn { display:inline-block; border:none; background:var(--vermelho); color:#fff; border-radius:999px; padding:11px 18px; font-family:'Lilita One',sans-serif; font-size:17px; cursor:pointer; }
+  .btn.sec { background:transparent; color:var(--tinta); border:2px solid var(--tinta); }
+  .btn.mini { font-size:13px; padding:6px 11px; font-family:Inter,sans-serif; font-weight:600; }
+  .btn.full { width:100%; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  input[type=text] { width:100%; border:2px solid var(--tinta); border-radius:12px; padding:11px 12px; font-size:16px; background:#fff; color:var(--tinta); }
+  .linha { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed rgba(42,26,26,.25); }
+  .linha:last-child { border-bottom:none; }
+  .linha .info { flex:1; min-width:0; }
+  .linha .nome { font-weight:600; }
+  .linha .desc { font-size:12px; opacity:.75; overflow-wrap:anywhere; }
+  .tag { display:inline-block; font-size:11px; font-weight:600; border-radius:999px; padding:2px 8px; margin-left:4px; vertical-align:1px; }
+  .tag.ok { background:#D9F0D3; color:#22551A; }
+  .tag.pend { background:#FFE8B0; color:#6B4A00; }
+  .tag.ruim { background:#F9D0CE; color:#7A1E1A; }
+  .tag.morto { background:var(--tinta); color:var(--rosa); }
+  .ic-cap { display:inline-flex; vertical-align:middle; }
+  .slot-cap { width:30px; display:flex; justify-content:center; flex:0 0 30px; }
+  .escolha-cap { border:3px solid var(--vermelho); }
+  .opcoes-cap { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .op-cap { display:inline-flex; align-items:center; gap:6px; border:2px solid var(--tinta); background:#fff; color:var(--tinta); border-radius:999px; padding:8px 12px; font-size:14px; font-weight:600; font-family:Inter,sans-serif; cursor:pointer; }
+  .op-cap.on { background:var(--tinta); color:var(--rosa); }
+  .ordem { display:flex; gap:6px; align-items:center; font-size:12px; margin:-2px 0 6px; }
+  .ordem button { border:1.5px solid var(--tinta); background:transparent; color:var(--tinta); border-radius:999px; padding:3px 10px; font-size:12px; font-weight:600; cursor:pointer; font-family:Inter,sans-serif; }
+  .ordem button.on { background:var(--tinta); color:var(--rosa); }
+  .linha.presunto { background:var(--tinta); color:var(--rosa); border-radius:12px; padding:9px 8px; margin:4px -6px; border-bottom:none; }
+  .linha.presunto .desc { opacity:.85; }
+  .tag.pts-tag { background:var(--amarelo); color:var(--tinta); }
+  .x { border:none; background:transparent; font-size:22px; cursor:pointer; color:var(--tinta); padding:0 4px; }
+  .rank .linha { border-bottom-color:rgba(247,198,194,.25); }
+  .pos { font-family:'Lilita One',sans-serif; font-size:20px; width:30px; color:var(--amarelo); }
+  .pts { font-family:'Lilita One',sans-serif; font-size:20px; }
+  .aviso { background:#fff; border:2px dashed var(--tinta); border-radius:14px; padding:10px 12px; font-size:13px; margin-bottom:12px; }
+  .erro { background:#F9D0CE; border:2px solid var(--vermelho); color:#7A1E1A; border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:12px; }
+  .zoeira { background:#fff; border-left:5px solid var(--vermelho); border-radius:0; padding:10px 12px; margin-bottom:8px; font-size:14px; }
+  .muted { font-size:13px; opacity:.75; }
+  .contador { font-family:'Lilita One',sans-serif; font-size:18px; }
+  .centro { text-align:center; }
+  .carregando { text-align:center; padding:30px; font-family:'Lilita One',sans-serif; font-size:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="centro">
+    <svg width="96" height="80" viewBox="0 0 74 62" aria-hidden="true">
+      <ellipse cx="37" cy="8" rx="16" ry="4" fill="none" stroke="#C98A1B" stroke-width="3"/>
+      <path d="M12 20 Q4 14 2 24 Q6 26 14 26 Z" fill="#fff" stroke="#2A1A1A" stroke-width="2"/>
+      <path d="M62 20 Q70 14 72 24 Q68 26 60 26 Z" fill="#fff" stroke="#2A1A1A" stroke-width="2"/>
+      <ellipse cx="37" cy="36" rx="24" ry="20" fill="#E9837A" stroke="#2A1A1A" stroke-width="3"/>
+      <ellipse cx="37" cy="36" rx="14" ry="11" fill="#F7C6C2" stroke="#2A1A1A" stroke-width="2"/>
+      <circle cx="37" cy="36" r="4" fill="#fff" stroke="#2A1A1A" stroke-width="2"/>
+      <path d="M28 30 l4 4 M32 30 l-4 4 M42 30 l4 4 M46 30 l-4 4" stroke="#2A1A1A" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="cabeca"><div class="titulo-wrap">
+    <div class="titulo">BOLÃO DO<br><span>PRESUNTO</span></div>
+    <svg width="58" height="68" viewBox="0 0 64 74" role="img" aria-label="Temporada">
+      <path d="M8 66 V26 Q8 6 32 6 Q56 6 56 26 V66 Z" fill="#9A9590" stroke="#2A1A1A" stroke-width="2.5"/>
+      <path d="M20 20 h24" stroke="#2A1A1A" stroke-width="1.5" opacity=".5"/>
+      <text x="32" y="32" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="8" fill="#2A1A1A">R.I.P.</text>
+      <text id="ano" x="32" y="51" text-anchor="middle" font-family="Lilita One, sans-serif" font-size="17" fill="#2A1A1A">2027</text>
+      <path d="M2 66 H62 V71 H2 Z" fill="#6E8B3D" stroke="#2A1A1A" stroke-width="2"/>
+      <path d="M14 66 l2 -5 l2 5 M46 66 l2 -6 l2 6" stroke="#2A1A1A" stroke-width="1.5" fill="#97C459"/>
+    </svg>
+  </div></div>
+  <div class="sub" id="sub">todos nós vamos pro saco... o legal é descobrir quando!</div>
+  <nav id="nav"></nav>
+  <div id="erro"></div>
+  <div id="conteudo"><div class="carregando">Fatiando o presunto…</div></div>
+</div>
+
+<script>
+const CODIGO_URL = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+let codigo = CODIGO_URL;
+let area = null, painelDados = null, aba = codigo ? 'lista' : 'ranking';
+let rascunho = null, capitaoKey = null, modoTroca = null, modoCapitao = false, ordem = 'idade';
+
+const API_URL = 'https://script.google.com/macros/s/AKfycbz4uS7FFLIexz4k29DRgua32HmZJk7YVY81Fgc-hbq_2IKxFwGsF3gINI6nlONrpyT6/exec';
+/* Chama o motor (Apps Script). Sem cookies, então o erro de "várias contas Google" não acontece. */
+async function api(fn, ...args) {
+  let r;
+  try {
+    r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) });
+  } catch (e) { throw new Error('Sem conexão com o bolão. Tente de novo em instantes.'); }
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.erro || 'Erro desconhecido.');
+  return j.data;
+}
+const run = api;
+function el(tag, attrs, ...filhos) {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v === true ? '' : v);
+  });
+  filhos.flat().forEach(f => { if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : String(f)); });
+  return e;
+}
+const dm = iso => iso ? iso.split('-').reverse().slice(0, 2).join('/') : '';
+const dma = iso => iso ? iso.split('-').reverse().join('/') : '';
+const ano = iso => iso ? iso.slice(0, 4) : '';
+function erro(msg) {
+  const box = document.getElementById('erro');
+  box.innerHTML = '';
+  if (msg) { box.append(el('div', { class: 'erro' }, String(msg.message || msg))); window.scrollTo(0, 0); }
+}
+function tagStatus(s) {
+  if (s === 'aprovado') return el('span', { class: 'tag ok' }, 'aprovado');
+  if (s === 'reprovado') return el('span', { class: 'tag ruim' }, 'reprovado: troque');
+  if (s === 'pendente') return el('span', { class: 'tag pend' }, 'aguardando admin');
+  return null;
+}
+
+const SVG_CAP = '<svg viewBox="0 0 40 40" width="SZ" height="SZ" aria-hidden="true">' +
+  '<path d="M7 18 Q7 4 20 4 Q33 4 33 18 Q33 26 27 28 L27 35 L13 35 L13 28 Q7 26 7 18 Z" fill="#fff" stroke="#2A1A1A" stroke-width="2.5" stroke-linejoin="round"/>' +
+  '<rect x="6" y="9" width="28" height="8" rx="2" fill="#FFD166" stroke="#2A1A1A" stroke-width="2"/>' +
+  '<text x="20" y="16" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="7.5" fill="#2A1A1A">C</text>' +
+  '<circle cx="15" cy="22" r="3.6" fill="#2A1A1A"/><circle cx="25" cy="22" r="3.6" fill="#2A1A1A"/>' +
+  '<path d="M17 35 V31 M20 35 V31 M23 35 V31" stroke="#2A1A1A" stroke-width="1.6"/></svg>';
+function icCapitao(tam) {
+  const s = el('span', { class: 'ic-cap', title: 'Capitão (vale o dobro)' });
+  s.innerHTML = SVG_CAP.replace(/SZ/g, String(tam || 24));
+  return s;
+}
+const slotCap = ativo => el('span', { class: 'slot-cap' }, ativo ? icCapitao(26) : null);
+/* Ordena: presuntos do ano primeiro (mais recente no topo); depois por idade (mais velho primeiro) ou A-Z. */
+function ordenar(lista) {
+  return lista.slice().sort((a, b) => {
+    const ma = a.morte ? a.morte.falecimento : '', mb = b.morte ? b.morte.falecimento : '';
+    if (ma || mb) { if (!ma) return 1; if (!mb) return -1; if (ma !== mb) return ma < mb ? 1 : -1; }
+    if (ordem === 'idade') {
+      const na = a.nascimento || '9999', nb = b.nascimento || '9999';
+      if (na !== nb) return na < nb ? -1 : 1;
+    }
+    return a.nome.localeCompare(b.nome, 'pt-BR');
+  });
+}
+function seletorOrdem() {
+  const b = (id, rot) => el('button', { class: ordem === id ? 'on' : '', onclick: () => { ordem = id; desenhar(); } }, rot);
+  return el('div', { class: 'ordem' }, el('span', {}, 'Ordenar:'), b('idade', 'Mais velhos primeiro'), b('az', 'A–Z'));
+}
+function notaMorte(m) {
+  const base = 'foi pro saco em ' + dma(m.falecimento) + ', aos ' + m.idade + ' anos';
+  return m.pontuou ? base + (m.dobro ? ' · capitão, valeu o dobro' : '') : base + ' · não pontuou (fora da validade)';
+}
+
+/* ---------- navegação ---------- */
+function desenharNav() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = '';
+  const abas = [];
+  if (codigo) abas.push(['lista', 'Minha lista']);
+  abas.push(['ranking', 'Ranking'], ['presuntos', 'Presuntos']);
+  if (painelDados && painelDados.revelado) abas.push(['listas', 'Listas']);
+  abas.push(['mural', 'Mural da vergonha'], ['regras', 'Regras']);
+  if (!codigo) abas.push(['entrar', 'Entrar']);
+  abas.forEach(([id, rot]) => nav.append(el('button', { class: aba === id ? 'on' : '', onclick: () => { aba = id; erro(); desenhar(); } }, rot)));
+}
+
+function desenhar() {
+  desenharNav();
+  const c = document.getElementById('conteudo');
+  c.innerHTML = '';
+  const fn = { lista: telaLista, ranking: telaRanking, presuntos: telaPresuntos, listas: telaListas, mural: telaMural, regras: telaRegras, entrar: telaEntrar }[aba];
+  c.append(fn());
+}
+
+/* ---------- entrar ---------- */
+function telaEntrar() {
+  const inp = el('input', { type: 'text', placeholder: 'Seu código (ex.: K7PQ2M)', maxlength: '8', autocapitalize: 'characters' });
+  const ir = async () => {
+    const v = inp.value.trim().toUpperCase();
+    if (!v) return erro('Digite o código que o admin te mandou.');
+    try { erro(); area = await run('minhaArea', v); codigo = v; aba = 'lista'; iniciarRascunho(); desenhar(); }
+    catch (e) { erro(e); }
+  };
+  return el('div', { class: 'card' }, el('h2', {}, 'Entrar no bolão'),
+    el('p', { class: 'muted' }, 'Use o código pessoal que o admin te mandou junto com o link.'),
+    inp, el('div', { style: 'height:10px' }), el('button', { class: 'btn full', onclick: ir }, 'ENTRAR'));
+}
+
+/* ---------- minha lista ---------- */
+function podeEditarLista() {
+  return area && (area.fase === 'pre' || (area.fase === 'temporada' && !area.enviou));
+}
+function iniciarRascunho() {
+  if (!area) return;
+  rascunho = area.palpites.map(p => ({ key: p.pessoa_key, nome: p.nome, descricao: p.descricao, nascimento: p.nascimento, status: p.status, falecimento: p.jaMorto ? 'sim' : '', valido_desde: p.valido_desde }));
+  const cap = area.palpites.find(p => p.capitao);
+  capitaoKey = cap ? cap.pessoa_key : null;
+}
+
+function caixaBusca(aoEscolher, titulo) {
+  const box = el('div', { class: 'card' });
+  const inp = el('input', { type: 'text', placeholder: 'Busque um famoso pelo nome', autocomplete: 'off' });
+  const res = el('div', {});
+  let timer = null, ultima = '';
+  inp.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = inp.value.trim();
+    if (q.length < 2) { res.innerHTML = ''; return; }
+    timer = setTimeout(async () => {
+      ultima = q;
+      res.innerHTML = '';
+      res.append(el('div', { class: 'muted' }, 'Procurando no além…'));
+      try {
+        const lista = await run('buscarPessoas', q);
+        if (ultima !== q) return;
+        res.innerHTML = '';
+        lista.forEach(p => {
+          const idade = p.nascimento ? (new Date().getFullYear() - Number(ano(p.nascimento))) : null;
+          res.append(el('div', { class: 'linha' },
+            el('div', { class: 'info' },
+              el('div', { class: 'nome' }, p.nome, p.falecimento ? el('span', { class: 'tag morto' }, 'já morreu') : null),
+              el('div', { class: 'desc' }, [p.descricao, p.nascimento ? 'nasc. ' + ano(p.nascimento) + (idade && !p.falecimento ? ' (~' + idade + ' anos)' : '') : ''].filter(Boolean).join(' · '))),
+            el('button', { class: 'btn mini', onclick: () => aoEscolher(p) }, 'Escalar')));
+        });
+        if (!lista.length) res.append(el('div', { class: 'muted' }, 'Ninguém encontrado com esse nome.'));
+        res.append(el('div', { style: 'margin-top:10px' },
+          el('button', { class: 'btn sec mini', onclick: () => aoEscolher({ key: 'MANUAL', nome: q, descricao: 'incluído manualmente', nascimento: '' }) },
+            'Não achei: incluir "' + q + '" à mão')));
+      } catch (e) { res.innerHTML = ''; erro(e); }
+    }, 450);
+  });
+  box.append(el('h2', {}, titulo), inp, res);
+  return box;
+}
+
+function telaLista() {
+  const c = el('div', {});
+  if (!area) return el('div', { class: 'carregando' }, 'Carregando sua lista…');
+  c.append(el('div', { class: 'sub' }, 'Fala, ' + area.nome + '!'));
+  area.zoeiras.forEach(z => c.append(el('div', { class: 'zoeira' }, z)));
+  return podeEditarLista() ? telaEditar(c) : telaTemporada(c);
+}
+
+function telaEditar(c) {
+  const max = area.maxNomes;
+  if (area.fase === 'pre') {
+    c.append(el('div', { class: 'aviso' }, 'Monte seus ' + max + ' presuntos e, no final, escale o seu capitão (se ele empacotar, vale o dobro). ',
+      'Todo nome só vale após ' + area.carencia + ' dias do envio: mande até ' + dma(addDiasLocal(area.temporadaInicio, -area.carencia - 1)) +
+      ' para a lista valer desde ' + dma(area.temporadaInicio) + '. Antes da temporada você pode mexer à vontade (nome novo entra com carência). As listas só ficam visíveis para todos em ' + dma(area.temporadaInicio) + '.'));
+  } else {
+    c.append(el('div', { class: 'aviso' }, 'Você está entrando com a temporada em andamento: cada nome só pontua após ' + area.carencia + ' dias do envio.'));
+  }
+
+  const lista = el('div', { class: 'card' });
+  lista.append(el('h2', {}, 'Meus presuntos ', el('span', { class: 'contador' }, '(' + rascunho.length + '/' + max + ')')));
+  if (!rascunho.length) lista.append(el('div', { class: 'muted' }, 'Lista vazia. Busque os nomes logo abaixo.'));
+  else lista.append(seletorOrdem());
+  ordenar(rascunho).forEach(p => {
+    lista.append(el('div', { class: 'linha' },
+      slotCap(capitaoKey === p.key),
+      el('div', { class: 'info' },
+        el('div', { class: 'nome' }, p.nome, tagStatus(p.status), p.falecimento ? el('span', { class: 'tag morto' }, 'já morreu') : null),
+        el('div', { class: 'desc' }, [p.descricao, p.nascimento ? 'nasc. ' + ano(p.nascimento) : '',
+          p.valido_desde && p.valido_desde > area.temporadaInicio ? 'vale a partir de ' + dma(p.valido_desde) : ''].filter(Boolean).join(' · '))),
+      el('button', { class: 'x', 'aria-label': 'Remover', onclick: () => { rascunho.splice(rascunho.indexOf(p), 1); if (capitaoKey === p.key) capitaoKey = null; desenhar(); } }, '×')));
+  });
+  c.append(lista);
+
+  if (rascunho.length < max) {
+    c.append(caixaBusca(p => {
+      if (p.key === 'MANUAL') p.key = 'MANUAL:' + p.nome.toLowerCase();
+      if (rascunho.some(x => x.key === p.key)) return erro(p.nome + ' já está na sua lista.');
+      erro(); rascunho.push(p); desenhar();
+    }, 'Escalar mais um'));
+  }
+
+  if (rascunho.length === max) {
+    const escolha = el('div', { class: 'card escolha-cap' },
+      el('h2', {}, icCapitao(30), ' ', capitaoKey ? 'Seu capitão' : 'Agora escale o seu capitão'),
+      el('div', { class: 'muted' }, 'Se o capitão empacotar, os pontos dele valem o dobro. Toque em um nome:'));
+    const ops = el('div', { class: 'opcoes-cap' });
+    ordenar(rascunho).forEach(p => ops.append(el('button', { class: 'op-cap' + (capitaoKey === p.key ? ' on' : ''),
+      onclick: () => { capitaoKey = p.key; desenhar(); } }, capitaoKey === p.key ? icCapitao(20) : null, p.nome)));
+    escolha.append(ops);
+    c.append(escolha);
+  }
+
+  const salvar = el('button', { class: 'btn full', disabled: rascunho.length !== max || !capitaoKey }, area.enviou ? 'SALVAR ALTERAÇÕES' : 'MANDAR MEUS ' + max);
+  salvar.addEventListener('click', async () => {
+    salvar.disabled = true; salvar.textContent = 'Enviando…';
+    try {
+      erro();
+      area = await run('salvarLista', codigo, rascunho.map(p => ({ key: p.key.startsWith('MANUAL') ? 'MANUAL' : p.key, nome: p.nome })),
+        capitaoKey.startsWith('MANUAL') ? manualKeyServidor(capitaoKey) : capitaoKey);
+      iniciarRascunho(); desenhar();
+      document.getElementById('conteudo').prepend(el('div', { class: 'aviso' }, 'Lista salva! Agora é esperar o admin aprovar os nomes.'));
+    } catch (e) { erro(e); desenhar(); }
+  });
+  if (rascunho.length !== max) c.append(el('div', { class: 'muted centro', style: 'margin-bottom:8px' }, 'Faltam ' + (max - rascunho.length) + ' nomes para enviar.'));
+  else if (!capitaoKey) c.append(el('div', { class: 'muted centro', style: 'margin-bottom:8px' }, 'Escale o capitão para liberar o envio.'));
+  c.append(salvar);
+  return c;
+}
+
+function manualKeyServidor(k) {
+  const nome = k.slice('MANUAL:'.length);
+  return 'MANUAL:' + nome.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+}
+function addDiasLocal(iso, n) {
+  const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
+}
+
+function telaTemporada(c) {
+  if (area.fase === 'fim') c.append(el('div', { class: 'aviso' }, 'Temporada encerrada. Confira o ranking final.'));
+  else c.append(el('div', { class: 'aviso' }, 'Trocas restantes: ' + area.trocasRestantes + '. Nome novo e capitão novo só valem após ' + area.carencia + ' dias da troca.'));
+
+  if (modoTroca) {
+    const alvo = area.palpites.find(p => p.id === modoTroca.id);
+    c.append(caixaBusca(async p => {
+      try {
+        erro();
+        const novo = { key: p.key === 'MANUAL' ? 'MANUAL' : p.key, nome: p.nome };
+        area = await run(modoTroca.tipo === 'troca' ? 'trocarNome' : 'substituirReprovado', codigo, modoTroca.id, novo);
+        modoTroca = null; desenhar();
+      } catch (e) { erro(e); }
+    }, (modoTroca.tipo === 'troca' ? 'Trocar ' : 'Substituir ') + (alvo ? alvo.nome : '') + ' por…'));
+    c.append(el('button', { class: 'btn sec full', onclick: () => { modoTroca = null; desenhar(); } }, 'Cancelar'));
+    return c;
+  }
+
+  if (modoCapitao) {
+    const escolha = el('div', { class: 'card escolha-cap' },
+      el('h2', {}, icCapitao(30), ' Trocar capitão'),
+      el('div', { class: 'muted' }, 'O novo capitão só vale o dobro após ' + area.carencia + ' dias. Se morrer antes, pontua normal. Toque em um nome:'));
+    const ops = el('div', { class: 'opcoes-cap' });
+    ordenar(area.palpites).filter(p => p.status !== 'reprovado' && !p.morte).forEach(p => ops.append(el('button', { class: 'op-cap' + (p.capitao ? ' on' : ''),
+      onclick: async () => {
+        if (p.capitao) return;
+        if (!confirm('Fazer de ' + p.nome + ' o novo capitão? O dobro só vale após ' + area.carencia + ' dias.')) return;
+        try { erro(); area = await run('trocarCapitao', codigo, p.id); modoCapitao = false; desenhar(); } catch (e) { erro(e); }
+      } }, p.capitao ? icCapitao(20) : null, p.nome)));
+    escolha.append(ops);
+    c.append(escolha, el('button', { class: 'btn sec full', onclick: () => { modoCapitao = false; desenhar(); } }, 'Cancelar'));
+    return c;
+  }
+
+  const card = el('div', { class: 'card' }, el('h2', {}, 'Meus presuntos'), seletorOrdem());
+  ordenar(area.palpites).forEach(p => {
+    const acoes = el('div', { style: 'display:flex;flex-direction:column;gap:4px;align-items:flex-end' });
+    if (p.morte) {
+      card.append(el('div', { class: 'linha presunto' },
+        slotCap(p.capitao),
+        el('div', { class: 'info' }, el('div', { class: 'nome' }, p.nome), el('div', { class: 'desc' }, notaMorte(p.morte))),
+        el('span', { class: 'tag pts-tag' }, '+' + p.morte.pontos + ' pts')));
+      return;
+    }
+    if (area.fase === 'temporada') {
+      if (p.status === 'reprovado') acoes.append(el('button', { class: 'btn mini', onclick: () => { modoTroca = { id: p.id, tipo: 'subst' }; desenhar(); } }, 'Substituir'));
+      else if (area.trocasRestantes > 0) acoes.append(el('button', { class: 'btn sec mini', onclick: () => { if (confirm('Trocar ' + p.nome + '? Isso gasta 1 das suas trocas e ' + p.nome + ' não pontua mais para você.')) { modoTroca = { id: p.id, tipo: 'troca' }; desenhar(); } } }, 'Trocar'));
+    }
+    const notas = [];
+    if (p.valido_desde > area.hoje) notas.push('vale a partir de ' + dma(p.valido_desde));
+    if (p.capitao && p.capitaoDobroDesde > area.hoje) notas.push('dobro a partir de ' + dma(p.capitaoDobroDesde));
+    card.append(el('div', { class: 'linha' },
+      slotCap(p.capitao),
+      el('div', { class: 'info' },
+        el('div', { class: 'nome' }, p.nome, tagStatus(p.status), p.jaMorto ? el('span', { class: 'tag morto' }, 'já morreu') : null),
+        el('div', { class: 'desc' }, [p.descricao, ...notas].filter(Boolean).join(' · '))),
+      acoes));
+  });
+  c.append(card);
+  if (area.fase === 'temporada') c.append(el('button', { class: 'btn sec full', onclick: () => { modoCapitao = true; desenhar(); } }, icCapitao(22), ' Trocar capitão'));
+  return c;
+}
+
+/* ---------- painel público ---------- */
+function telaRanking() {
+  const c = el('div', {});
+  if (!painelDados) return el('div', { class: 'carregando' }, 'Contando os corpos…');
+  if (!painelDados.revelado) c.append(el('div', { class: 'aviso' }, painelDados.enviaram + ' de ' + painelDados.totalParticipantes +
+    ' participantes já mandaram a lista. Tudo será revelado em ' + dma(painelDados.temporadaInicio) + '.'));
+  const card = el('div', { class: 'card escuro rank' }, el('h2', {}, 'RANKING'));
+  if (!painelDados.ranking.length) card.append(el('div', {}, 'Ninguém no bolão ainda.'));
+  painelDados.ranking.forEach(r => card.append(el('div', { class: 'linha' },
+    el('span', { class: 'pos' }, r.posicao + '.'),
+    el('div', { class: 'info' }, el('div', { class: 'nome' }, r.nome), el('div', { class: 'desc' }, r.acertos + (r.acertos === 1 ? ' presunto' : ' presuntos'))),
+    el('span', { class: 'pts' }, r.pontos + ' pts'))));
+  c.append(card);
+  c.append(el('div', { class: 'muted centro' }, 'Pontos = 120 − idade na morte. Capitão vale o dobro.'));
+  return c;
+}
+
+function telaPresuntos() {
+  const c = el('div', {});
+  if (!painelDados) return el('div', { class: 'carregando' }, 'Abrindo o necrotério…');
+  if (!painelDados.presuntos.length) c.append(el('div', { class: 'card centro' }, el('h2', {}, 'Nenhum presunto ainda'), el('div', { class: 'muted' }, 'O ano está calmo. Calmo demais.')));
+  painelDados.presuntos.forEach(m => {
+    const card = el('div', { class: 'card' },
+      el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;gap:8px' },
+        el('h2', { style: 'margin:0' }, m.nome), el('span', { class: 'pts' }, '+' + m.pontosBase)),
+      m.frase ? el('div', { class: 'frase-morte' }, '“' + m.frase + '”') : null,
+      el('div', { class: 'muted' }, dma(m.falecimento) + ' · ' + m.idade + ' anos'));
+    const caps = m.faturaram.filter(f => f.capitao), normais = m.faturaram.filter(f => !f.capitao);
+    if (caps.length) card.append(el('div', { class: 'fat' }, icCapitao(20), el('span', {}, 'Capitão (×2): ' + caps.map(f => f.nome).join(', '))));
+    if (normais.length) card.append(el('div', { class: 'fat' }, el('span', {}, 'Faturaram: ' + normais.map(f => f.nome).join(', '))));
+    if (!m.faturaram.length && painelDados.revelado) card.append(el('div', { class: 'fat muted' }, m.orfao ? 'Ninguém apostou. O além agradece a surpresa.' : 'Ninguém faturou com esse.'));
+    c.append(card);
+  });
+  return c;
+}
+
+function telaListas() {
+  const c = el('div', {});
+  c.append(seletorOrdem());
+  painelDados.listas.forEach(l => {
+    const card = el('div', { class: 'card' }, el('h2', {}, l.nome));
+    if (!l.nomes.length) card.append(el('div', { class: 'muted' }, 'Não mandou lista.'));
+    ordenar(l.nomes).forEach(n => card.append(el('div', { class: 'linha' + (n.morte ? ' presunto' : '') },
+      slotCap(n.capitao),
+      el('div', { class: 'info' }, el('div', { class: 'nome' }, n.nome, n.status === 'reprovado' ? el('span', { class: 'tag ruim' }, 'reprovado') : null),
+        n.morte ? el('div', { class: 'desc' }, 'foi pro saco em ' + dma(n.morte.falecimento) + ', aos ' + n.morte.idade + ' anos') : null))));
+    c.append(card);
+  });
+  return c;
+}
+
+function telaMural() {
+  const c = el('div', {});
+  if (!painelDados) return el('div', { class: 'carregando' }, 'Preparando a zoeira…');
+  const grupos = painelDados.mural.filter(g => g.itens.length);
+  if (!grupos.length) c.append(el('div', { class: 'card centro' }, el('h2', {}, 'Mural limpo'), el('div', { class: 'muted' }, 'Por enquanto ninguém passou vergonha.')));
+  grupos.forEach(g => {
+    const card = el('div', { class: 'card' }, el('h2', {}, g.icone + ' ' + g.titulo + ' ', el('span', { class: 'contador' }, '(' + g.itens.length + ')')));
+    g.itens.forEach(z => card.append(el('div', { class: 'zoeira' }, z.msg, el('div', { class: 'muted', style: 'margin-top:4px;font-size:11px' }, dma(z.data)))));
+    c.append(card);
+  });
+  return c;
+}
+
+/* ---------- regulamento (texto fixo) ---------- */
+const REGRAS_HTML = [
+  ['📜 Regulamento oficial', '<p>Registrado em cartório nenhum, mas vale como se fosse.</p>' +
+    '<p>O Bolão do Presunto é um bolão entre amigos de palpites sobre quais pessoas públicas vão bater as botas em 2027. Ganha quem somar mais pontos até 31/12/2027.</p>' +
+    '<p>Prêmio em dinheiro? Nenhum. Vale a glória eterna, que, convenhamos, é mais do que os presuntos vão levar.</p>'],
+  ['👥 Quem joga', '<ul>' +
+    '<li><b>Grupo fechado:</b> só entra quem for convidado pelo admin.</li>' +
+    '<li><b>Link pessoal:</b> cada um recebe um link e um código só seus. Não compartilhe: quem tiver o seu link mexe na sua lista e no seu destino.</li>' +
+    '<li><b>Admin:</b> o Caíque é o único admin e a palavra final em qualquer dúvida. É o STF do bolão, sem direito a recurso.</li></ul>'],
+  ['📋 A lista', '<ul>' +
+    '<li><b>15 nomes</b> de pessoas públicas, minimamente conhecidas. Cada nome passa pela aprovação do admin. Seu tio-avô não conta, por mais que você torça.</li>' +
+    '<li><b>Nome reprovado</b> precisa ser substituído, e isso não gasta troca.</li>' +
+    '<li><b>Sem exclusividade:</b> a mesma pessoa pode estar em várias listas, e todo mundo que escalou pontua.</li>' +
+    '<li><b>Capitão:</b> depois de escolher os 15, você escala um capitão. Se ele empacotar, os pontos valem o dobro.</li>' +
+    '<li><b>Escalou quem já morreu?</b> O palpite é aceito, vale zero e garante seu lugar no Mural da vergonha.</li></ul>'],
+  ['🧮 Pontuação', '<p>Cada morte vale <b>120 menos a idade</b> da pessoa na data da morte, em anos completos. Apostar em gente mais nova rende mais. Acertar gente mais nova rende mais ainda, e um certo desconforto.</p>' +
+    '<table><tr><th>Morreu aos</th><th>Pontos</th><th>Se for capitão</th></tr>' +
+    '<tr><td>95 anos</td><td>25</td><td>50</td></tr><tr><td>84 anos</td><td>36</td><td>72</td></tr>' +
+    '<tr><td>60 anos</td><td>60</td><td>120</td></tr><tr><td>120 anos ou mais</td><td>0</td><td>0</td></tr></table>' +
+    '<p class="piada">Nunca dá ponto negativo. O castigo para quem aposta em centenário é só moral (e público).</p>'],
+  ['⏳ Prazos e carência', '<ul>' +
+    '<li><b>Valem as mortes</b> de 01/01/2027 a 31/12/2027, no horário de Brasília.</li>' +
+    '<li><b>Carência de 15 dias:</b> todo nome só passa a valer no dia seguinte ao fim de 15 dias contados do envio. Vale também para capitão novo e para nome trocado. Existe para barrar o espertinho que escala alguém que acabou de dar entrada na UTI.</li>' +
+    '<li><b>Prazo ideal:</b> mande a lista até <b>16/12/2026</b> para ela valer desde 01/01/2027.</li>' +
+    '<li><b>Sigilo:</b> até 01/01/2027 cada um só vê a própria lista. Depois, todas ficam abertas para todo mundo julgar.</li>' +
+    '<li><b>Atrasados:</b> dá para entrar com o ano em andamento, mas cada nome cumpre a carência. Quem dorme no ponto acorda no Mural.</li></ul>'],
+  ['🔄 Trocas', '<ul>' +
+    '<li><b>2 trocas</b> de nome durante 2027. Use com sabedoria, ou sem, problema seu.</li>' +
+    '<li><b>Nome que sai</b> perde a validade na hora. Se morrer depois, não pontua para você, e ainda rende uma vaga em "Trocou e se ferrou".</li>' +
+    '<li><b>Nome que entra</b> cumpre a carência de 15 dias.</li>' +
+    '<li><b>Trocar de capitão</b> é livre e não gasta troca, mas o novo capitão só vale dobrado depois da carência. Se morrer antes, pontua simples: faltou agilidade pro jogador, e paciência pro novo presunto.</li></ul>'],
+  ['⚰️ Confirmação das mortes', '<ul>' +
+    '<li>O sistema consulta o Wikidata (a base de dados da Wikipédia) todo dia, e o admin confirma cada morte antes de ela valer.</li>' +
+    '<li>Vale a data do óbito, não a da notícia.</li>' +
+    '<li>Boato não conta. Se o defunto desmentir, não era defunto.</li>' +
+    '<li>O ranking se atualiza sozinho a cada confirmação.</li></ul>'],
+  ['⚖️ Desempate', '<ol><li>Mais mortes acertadas.</li><li>Menor soma de idades da lista em 01/01/2027 (apostar em jovem é mais difícil).</li><li>Quem enviou a lista primeiro.</li></ol>'],
+  ['🤡 Mural da vergonha', '<p>O sistema publica zoeiras automáticas para o grupo inteiro rir de:</p><ul>' +
+    '<li><b>Necromantes:</b> quem escalou alguém que já tinha morrido.</li>' +
+    '<li><b>Cabacice centenária:</b> quem escalou ou manteve na lista alguém com 120 anos ou mais.</li>' +
+    '<li><b>Trocou e se ferrou:</b> quem descartou um nome que morreu até 15 dias depois.</li>' +
+    '<li><b>Capitão apressado:</b> quem promoveu um capitão que morreu antes de valer o dobro.</li>' +
+    '<li><b>Presunto órfão:</b> quando morre alguém famoso que ninguém escalou, a vergonha é coletiva.</li></ul>'],
+  ['📌 Disposições finais', '<ul>' +
+    '<li>Casos omissos são decididos pelo admin.</li>' +
+    '<li>Só vale gente pública: nada de conhecidos, vizinhos ou parentes de participantes. O bolão é de humor, não de praga.</li></ul>']
+];
+function telaRegras() {
+  const c = el('div', { class: 'regras' });
+  REGRAS_HTML.forEach(([titulo, html]) => {
+    const card = el('div', { class: 'card' }, el('h2', {}, titulo));
+    const corpo = el('div', {});
+    corpo.innerHTML = html;
+    card.append(corpo);
+    c.append(card);
+  });
+  return c;
+}
+
+/* ---------- início ---------- */
+(async function init() {
+  try {
+    const tarefas = [run('painel').then(p => { painelDados = p; })];
+    if (codigo) tarefas.push(run('minhaArea', codigo).then(a => { area = a; iniciarRascunho(); }).catch(e => { codigo = ''; aba = 'entrar'; erro(e); }));
+    await Promise.all(tarefas);
+    document.getElementById('ano').textContent = painelDados.temporadaInicio.slice(0, 4);
+    if (painelDados.fase === 'fim') document.getElementById('sub').textContent = 'temporada ' + painelDados.temporadaInicio.slice(0, 4) + ' encerrada. Até a próxima, se sobrevivermos.';
+  } catch (e) { erro(e); }
+  desenhar();
+})();
+</script>
+</body>
+</html>
