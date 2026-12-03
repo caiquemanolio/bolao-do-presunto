@@ -87,6 +87,9 @@
   .estat h3 { font-family:'Lilita One',sans-serif; font-weight:400; font-size:17px; margin:14px 0 4px; }
   .barra { display:flex; align-items:center; gap:8px; font-size:13px; margin:3px 0; }
   .barra .rot { width:120px; flex:0 0 120px; }
+  .filtros { display:flex; gap:6px; justify-content:center; margin-bottom:12px; flex-wrap:wrap; }
+  .filtros button { border:1.5px solid var(--tinta); background:transparent; color:var(--tinta); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600; cursor:pointer; font-family:Inter,sans-serif; }
+  .filtros button.on { background:var(--tinta); color:var(--rosa); }
   .barra .b { height:12px; background:var(--vermelho); border-radius:6px; }
   .carregando { text-align:center; padding:30px; font-family:'Lilita One',sans-serif; font-size:18px; }
 </style>
@@ -203,7 +206,7 @@ function desenharNav() {
   nav.innerHTML = '';
   const abas = [];
   if (codigo) abas.push(['lista', 'Minha lista']);
-  abas.push(['ranking', 'Ranking'], ['presuntos', 'Presuntos'], ['blog', 'Blog']);
+  abas.push(['ranking', 'Ranking'], ['blog', 'Blog']);
   if (painelDados && painelDados.revelado) abas.push(['listas', 'Listas']);
   abas.push(['mural', 'Mural da vergonha'], ['regras', 'Regras']);
   if (!codigo) abas.push(['entrar', 'Entrar']);
@@ -214,7 +217,7 @@ function desenhar() {
   desenharNav();
   const c = document.getElementById('conteudo');
   c.innerHTML = '';
-  const fn = { lista: telaLista, ranking: telaRanking, presuntos: telaPresuntos, blog: telaBlog, listas: telaListas, mural: telaMural, regras: telaRegras, entrar: telaEntrar }[aba];
+  const fn = { lista: telaLista, ranking: telaRanking, blog: telaBlog, listas: telaListas, mural: telaMural, regras: telaRegras, entrar: telaEntrar }[aba];
   c.append(fn());
 }
 
@@ -436,25 +439,6 @@ function telaRanking() {
   return c;
 }
 
-function telaPresuntos() {
-  const c = el('div', {});
-  if (!painelDados) return el('div', { class: 'carregando' }, 'Abrindo o necrotério…');
-  if (!painelDados.presuntos.length) c.append(el('div', { class: 'card centro' }, el('h2', {}, 'Nenhum presunto ainda'), el('div', { class: 'muted' }, 'O ano está calmo. Calmo demais.')));
-  painelDados.presuntos.forEach(m => {
-    const card = el('div', { class: 'card' },
-      el('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;gap:8px' },
-        el('h2', { style: 'margin:0' }, m.nome), el('span', { class: 'pts' }, '+' + m.pontosBase)),
-      m.frase ? el('div', { class: 'frase-morte' }, '“' + m.frase + '”') : null,
-      el('div', { class: 'muted' }, dma(m.falecimento) + ' · ' + m.idade + ' anos'));
-    const caps = m.faturaram.filter(f => f.capitao), normais = m.faturaram.filter(f => !f.capitao);
-    if (caps.length) card.append(el('div', { class: 'fat' }, icCapitao(20), el('span', {}, 'Capitão (×2): ' + caps.map(f => f.nome).join(', '))));
-    if (normais.length) card.append(el('div', { class: 'fat' }, el('span', {}, 'Faturaram: ' + normais.map(f => f.nome).join(', '))));
-    if (!m.faturaram.length && painelDados.revelado) card.append(el('div', { class: 'fat muted' }, m.orfao ? 'Ninguém apostou. O além agradece a surpresa.' : 'Ninguém faturou com esse.'));
-    c.append(card);
-  });
-  return c;
-}
-
 /* ---------- blog ---------- */
 function icMatusalem(t) {
   const s = '<svg width="' + t + '" height="' + t + '" viewBox="0 0 48 48" aria-hidden="true">' +
@@ -521,15 +505,22 @@ function cardEstatisticas(e) {
     'Escalados que já estavam mortos: ' + e.jaMortos + (e.jaMortos ? ' (necromancia é crime?)' : ' (ninguém fez papel de necromante)')));
   return card;
 }
+let filtroBlog = 'tudo';
 function telaBlog() {
   const c = el('div', {});
   if (!painelDados) return el('div', { class: 'carregando' }, 'Rodando a gráfica do além…');
-  const itens = (painelDados.posts || []).map(p => ({ data: p.data, tipo: p.tipo, post: p }))
-    .concat(painelDados.presuntos.map(m => ({ data: (m.confirmada || m.falecimento) + ' 99', tipo: 'obituario', m: m })))
+  const nObit = painelDados.presuntos.length, nPosts = (painelDados.posts || []).length;
+  const filtros = el('div', { class: 'filtros' });
+  [['tudo', 'Tudo'], ['obituarios', 'Obituários (' + nObit + ')'], ['boletins', 'Boletins (' + nPosts + ')']].forEach(([id, rot]) =>
+    filtros.append(el('button', { class: filtroBlog === id ? 'on' : '', onclick: () => { filtroBlog = id; desenhar(); } }, rot)));
+  c.append(filtros);
+  const itens = (filtroBlog === 'obituarios' ? [] : (painelDados.posts || []).map(p => ({ data: p.data, tipo: p.tipo, post: p })))
+    .concat(filtroBlog === 'boletins' ? [] : painelDados.presuntos.map(m => ({ data: (m.confirmada || m.falecimento) + ' 99', tipo: 'obituario', m: m })))
     .sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
-  if (painelDados.estatisticas) c.append(cardEstatisticas(painelDados.estatisticas));
-  if (!itens.length) c.append(el('div', { class: 'card centro' }, el('h2', {}, 'Nada publicado ainda'),
-    el('div', { class: 'muted' }, 'O primeiro boletim sai no começo de janeiro, com estatísticas e o presuntômetro. Os obituários aparecem aqui sozinhos.')));
+  if (painelDados.estatisticas && filtroBlog !== 'obituarios') c.append(cardEstatisticas(painelDados.estatisticas));
+  if (!itens.length) c.append(el('div', { class: 'card centro' },
+    filtroBlog === 'obituarios' ? [el('h2', {}, 'Nenhum presunto ainda'), el('div', { class: 'muted' }, 'O ano está calmo. Calmo demais.')]
+      : [el('h2', {}, 'Nada publicado ainda'), el('div', { class: 'muted' }, filtroBlog === 'boletins' ? 'O primeiro boletim sai no começo de janeiro.' : 'O primeiro boletim sai no começo de janeiro, com estatísticas e o presuntômetro. Os obituários aparecem aqui sozinhos.')]));
   itens.forEach(it => {
     if (it.tipo === 'obituario') {
       const m = it.m;
