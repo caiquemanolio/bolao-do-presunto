@@ -25,6 +25,7 @@
   .desc { font-size:12px; opacity:.75; }
   .btn { border:none; background:var(--vermelho); color:#fff; border-radius:999px; padding:8px 14px; font-weight:600; font-size:13px; cursor:pointer; }
   .btn.sec { background:transparent; color:var(--tinta); border:2px solid var(--tinta); }
+  textarea { width:100%; min-height:220px; border:2px solid var(--tinta); border-radius:10px; padding:8px 10px; font-size:14px; font-family:Inter,system-ui,sans-serif; background:#fff; }
   input[type=text], input[type=date], select { border:2px solid var(--tinta); border-radius:10px; padding:8px 10px; font-size:15px; background:#fff; }
   .erro { background:#F9D0CE; border:2px solid var(--vermelho); color:#7A1E1A; border-radius:12px; padding:10px 12px; margin-bottom:12px; }
   .ok { background:#D9F0D3; color:#22551A; border-radius:12px; padding:10px 12px; margin-bottom:12px; }
@@ -113,6 +114,34 @@ function desenhar() {
       el('button', { class: 'btn sec', onclick: () => acao('adminAvaliarPalpite', [p.id, false, ''], 'Reprovado. O participante vai ver o aviso para substituir.') }, 'Reprovar')));
   });
   c.append(pend);
+
+  /* blog */
+  const blog = el('div', { class: 'card' }, el('h2', {}, 'Blog'),
+    el('div', { class: 'muted', style: 'margin-bottom:6px' }, 'Boletins e recados. Formatação: linha em branco separa parágrafos, "## " vira subtítulo, "- " vira item de lista e **texto** fica em negrito. Os obituários são publicados sozinhos a cada morte confirmada.'));
+  let editando = '';
+  const tipo = el('select', {}, el('option', { value: 'boletim' }, 'Boletim'), el('option', { value: 'livre' }, 'Recado'));
+  const titulo = el('input', { type: 'text', placeholder: 'Título', style: 'flex:1;min-width:200px' });
+  const corpo = el('textarea', { placeholder: 'Texto do post' });
+  const botao = el('button', { class: 'btn', onclick: () => {
+    const ok = editando ? 'Post atualizado.' : 'Post publicado no blog.';
+    acao('adminSalvarPost', [editando, tipo.value, titulo.value, corpo.value], ok);
+  } }, 'Publicar');
+  const cancelar = el('button', { class: 'btn sec', style: 'display:none', onclick: () => { editando = ''; titulo.value = ''; corpo.value = ''; botao.textContent = 'Publicar'; cancelar.style.display = 'none'; } }, 'Cancelar edição');
+  blog.append(el('div', { class: 'linha' }, tipo, titulo), corpo, el('div', { class: 'linha' }, botao, cancelar));
+  dados.posts.forEach(p => blog.append(el('div', { class: 'linha' },
+    el('div', { class: 'info' }, el('div', { class: 'nome' }, p.titulo), el('div', { class: 'desc' }, (p.tipo === 'boletim' ? 'Boletim' : 'Recado') + ' · ' + dma(p.data.slice(0, 10)))),
+    el('button', { class: 'btn sec', onclick: () => { editando = p.id; tipo.value = p.tipo; titulo.value = p.titulo; corpo.value = p.corpo; botao.textContent = 'Salvar alterações'; cancelar.style.display = ''; titulo.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }, 'Editar'),
+    el('button', { class: 'btn sec', onclick: () => { if (confirm('Apagar o post "' + p.titulo + '"?')) acao('adminExcluirPost', [p.id], 'Post apagado.'); } }, 'Apagar'))));
+  if (dados.obituarios.length) {
+    const selO = el('select', {}, el('option', { value: '' }, 'Comentar um obituário…'), dados.obituarios.map(o => el('option', { value: o.pessoa_key }, o.nome + ' (' + dma(o.falecimento) + ')')));
+    const com = el('input', { type: 'text', placeholder: 'Seu comentário (aparece no obituário)', style: 'flex:1;min-width:200px' });
+    selO.addEventListener('change', () => { const o = dados.obituarios.find(x => x.pessoa_key === selO.value); com.value = o ? o.comentario : ''; });
+    blog.append(el('div', { class: 'linha' }, selO, com, el('button', { class: 'btn', onclick: () => {
+      if (!selO.value) return msg('Escolha o presunto.', 'erro');
+      acao('adminComentarObituario', [selO.value, com.value], 'Comentário salvo no obituário.');
+    } }, 'Salvar')));
+  }
+  c.append(blog);
 
   /* participantes */
   const parts = el('div', { class: 'card' }, el('h2', {}, 'Participantes (' + dados.participantes.length + ')'));
