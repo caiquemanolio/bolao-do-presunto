@@ -241,7 +241,7 @@ function podeEditarLista() {
 }
 function iniciarRascunho() {
   if (!area) return;
-  rascunho = area.palpites.map(p => ({ key: p.pessoa_key, nome: p.nome, descricao: p.descricao, nascimento: p.nascimento, status: p.status, falecimento: p.jaMorto ? 'sim' : '', valido_desde: p.valido_desde }));
+  rascunho = area.palpites.map(p => ({ key: p.pessoa_key, nome: p.nome, descricao: p.descricao, nascimento: p.nascimento, status: p.status, falecimento: p.jaMorto ? 'sim' : '', valido_desde: p.valido_desde, pre: p.preTemporada }));
   const cap = area.palpites.find(p => p.capitao);
   capitaoKey = cap ? cap.pessoa_key : null;
 }
@@ -294,8 +294,12 @@ function telaEditar(c) {
   const max = area.maxNomes;
   if (area.fase === 'pre') {
     c.append(el('div', { class: 'aviso' }, 'Monte seus ' + max + ' presuntos e, no final, escale o seu capitão (se ele empacotar, vale o dobro). ',
-      'Todo nome só vale após ' + area.carencia + ' dias do envio: mande até ' + dma(addDiasLocal(area.temporadaInicio, -area.carencia - 1)) +
-      ' para a lista valer desde ' + dma(area.temporadaInicio) + '. Antes da temporada você pode mexer à vontade (nome novo entra com carência). As listas só ficam visíveis para todos em ' + dma(area.temporadaInicio) + '.'));
+      'Até ' + dma(addDiasLocal(area.temporadaInicio, -1)) + ' dá para mexer à vontade, sem carência: tudo vale desde ' + dma(area.temporadaInicio) +
+      '. As listas só ficam visíveis para todos em ' + dma(area.temporadaInicio) + '.'));
+    const mortosPre = area.palpites.filter(p => p.preTemporada);
+    if (mortosPre.length) c.append(el('div', { class: 'zoeira' }, '⚰️ ' + mortosPre.map(p => p.nome).join(', ') +
+      (mortosPre.length > 1 ? ' empacotaram antes da largada e não vão pontuar. Tire da lista e escale outros até ' : ' empacotou antes da largada e não vai pontuar. Tire da lista e escale outro até ') +
+      dma(addDiasLocal(area.temporadaInicio, -1)) + ': o substituto vale desde ' + dma(area.temporadaInicio) + '.'));
   } else {
     c.append(el('div', { class: 'aviso' }, 'Você está entrando com a temporada em andamento: cada nome só pontua após ' + area.carencia + ' dias do envio.'));
   }
@@ -308,7 +312,8 @@ function telaEditar(c) {
     lista.append(el('div', { class: 'linha' },
       slotCap(capitaoKey === p.key),
       el('div', { class: 'info' },
-        el('div', { class: 'nome' }, p.nome, tagStatus(p.status), p.falecimento ? el('span', { class: 'tag morto' }, 'já morreu') : null),
+        el('div', { class: 'nome' }, p.nome, tagStatus(p.status), p.falecimento ? el('span', { class: 'tag morto' }, 'já morreu') : null,
+          p.pre ? el('span', { class: 'tag morto' }, 'empacotou em ' + dma(p.pre) + ': troque') : null),
         el('div', { class: 'desc' }, [p.descricao, p.nascimento ? 'nasc. ' + ano(p.nascimento) : '',
           p.valido_desde && p.valido_desde > area.temporadaInicio ? 'vale a partir de ' + dma(p.valido_desde) : ''].filter(Boolean).join(' · '))),
       el('button', { class: 'x', 'aria-label': 'Remover', onclick: () => { rascunho.splice(rascunho.indexOf(p), 1); if (capitaoKey === p.key) capitaoKey = null; desenhar(); } }, '×')));
@@ -362,6 +367,9 @@ function addDiasLocal(iso, n) {
 function telaTemporada(c) {
   if (area.fase === 'fim') c.append(el('div', { class: 'aviso' }, 'Temporada encerrada. Confira o ranking final.'));
   else c.append(el('div', { class: 'aviso' }, 'Trocas restantes: ' + area.trocasRestantes + '. Nome novo e capitão novo só valem após ' + area.carencia + ' dias da troca.'));
+  const preAbertos = area.fase === 'temporada' && area.hoje <= area.prazoPresuntoPre ? area.palpites.filter(p => p.preTemporada) : [];
+  if (preAbertos.length) c.append(el('div', { class: 'zoeira' }, '⚰️ ' + preAbertos.map(p => p.nome).join(', ') + (preAbertos.length > 1 ? ' morreram' : ' morreu') + ' antes da largada. Até ' +
+    dma(area.prazoPresuntoPre) + ' dá para substituir sem gastar troca e sem carência (o substituto vale a partir do dia seguinte). Depois disso, fica o presunto zerado.'));
 
   if (modoTroca) {
     const alvo = area.palpites.find(p => p.id === modoTroca.id);
@@ -369,10 +377,10 @@ function telaTemporada(c) {
       try {
         erro();
         const novo = { key: p.key === 'MANUAL' ? 'MANUAL' : p.key, nome: p.nome };
-        area = await run(modoTroca.tipo === 'troca' ? 'trocarNome' : 'substituirReprovado', codigo, modoTroca.id, novo);
+        area = await run({ troca: 'trocarNome', subst: 'substituirReprovado', pre: 'substituirPresuntoPre' }[modoTroca.tipo], codigo, modoTroca.id, novo);
         modoTroca = null; desenhar();
       } catch (e) { erro(e); }
-    }, (modoTroca.tipo === 'troca' ? 'Trocar ' : 'Substituir ') + (alvo ? alvo.nome : '') + ' por…'));
+    }, (modoTroca.tipo === 'troca' ? 'Trocar ' : 'Substituir ') + (alvo ? alvo.nome : '') + ' por…' + (modoTroca.tipo === 'pre' ? ' (sem carência, vale a partir de amanhã)' : '')));
     c.append(el('button', { class: 'btn sec full', onclick: () => { modoTroca = null; desenhar(); } }, 'Cancelar'));
     return c;
   }
@@ -403,7 +411,9 @@ function telaTemporada(c) {
         el('span', { class: 'tag pts-tag' }, '+' + p.morte.pontos + ' pts')));
       return;
     }
-    if (area.fase === 'temporada') {
+    const preAberto = p.preTemporada && area.fase === 'temporada' && area.hoje <= area.prazoPresuntoPre;
+    if (preAberto) acoes.append(el('button', { class: 'btn mini', onclick: () => { modoTroca = { id: p.id, tipo: 'pre' }; desenhar(); } }, 'Substituir'));
+    else if (area.fase === 'temporada') {
       if (p.status === 'reprovado') acoes.append(el('button', { class: 'btn mini', onclick: () => { modoTroca = { id: p.id, tipo: 'subst' }; desenhar(); } }, 'Substituir'));
       else if (area.trocasRestantes > 0) acoes.append(el('button', { class: 'btn sec mini', onclick: () => { if (confirm('Trocar ' + p.nome + '? Isso gasta 1 das suas trocas e ' + p.nome + ' não pontua mais para você.')) { modoTroca = { id: p.id, tipo: 'troca' }; desenhar(); } } }, 'Trocar'));
     }
@@ -413,7 +423,8 @@ function telaTemporada(c) {
     card.append(el('div', { class: 'linha' },
       slotCap(p.capitao),
       el('div', { class: 'info' },
-        el('div', { class: 'nome' }, p.nome, tagStatus(p.status), p.jaMorto ? el('span', { class: 'tag morto' }, 'já morreu') : null),
+        el('div', { class: 'nome' }, p.nome, tagStatus(p.status), p.jaMorto ? el('span', { class: 'tag morto' }, 'já morreu') : null,
+          p.preTemporada ? el('span', { class: 'tag morto' }, 'empacotou antes da largada') : null),
         el('div', { class: 'desc' }, [p.descricao, ...notas].filter(Boolean).join(' · '))),
       acoes));
   });
@@ -593,8 +604,9 @@ const REGRAS_HTML = [
     '<p class="piada">Nunca dá ponto negativo. O castigo para quem aposta em centenário é só moral (e público).</p>'],
   ['⏳ Prazos e carência', '<ul>' +
     '<li><b>Valem as mortes</b> de 01/01/2027 a 31/12/2027, no horário de Brasília.</li>' +
-    '<li><b>Carência de 15 dias:</b> todo nome só passa a valer no dia seguinte ao fim de 15 dias contados do envio. Vale também para capitão novo e para nome trocado. Existe para barrar o espertinho que escala alguém que acabou de dar entrada na UTI.</li>' +
-    '<li><b>Prazo ideal:</b> mande a lista até <b>16/12/2026</b> para ela valer desde 01/01/2027.</li>' +
+    '<li><b>Carência de 15 dias (a partir de 01/01/2027):</b> todo nome só passa a valer no dia seguinte ao fim de 15 dias contados do envio. Vale também para capitão novo e para nome trocado. Existe para barrar o espertinho que escala alguém que acabou de dar entrada na UTI.</li>' +
+    '<li><b>Até 31/12/2026, sem carência:</b> a pedidos do povo, qualquer mudança na lista ou no capitão feita até o réveillon vale desde 01/01/2027.</li>' +
+    '<li><b>Presunto de pré-temporada:</b> quem morrer até 31/12/2026 não pontua. Se você só descobrir depois do réveillon, ainda pode substituí-lo até <b>05/01/2027</b>, sem gastar troca e sem carência (o substituto vale a partir do dia seguinte). Depois disso, fica com o presunto zerado.</li>' +
     '<li><b>Sigilo:</b> até 01/01/2027 cada um só vê a própria lista. Depois, todas ficam abertas para todo mundo julgar.</li>' +
     '<li><b>Atrasados:</b> dá para entrar com o ano em andamento, mas cada nome cumpre a carência. Quem dorme no ponto acorda no Mural.</li></ul>'],
   ['🔄 Trocas', '<ul>' +
